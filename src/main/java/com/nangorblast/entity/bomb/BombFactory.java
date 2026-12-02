@@ -1,26 +1,25 @@
 package com.nangorblast.entity.bomb;
 
 import com.nangorblast.entity.player.Player;
-import com.nangorblast.world.grid.Position;
+import com.nangorblast.world.Position;
 
 /**
- * Pembentukan jenis Bomb sesuai BombType.
+ * Factory pembentukan jenis Bomb sesuai BombType.
  * PIC: Obert Chandra (18225039)
  * Fitur: F02
  */
 public class BombFactory {
+    private BombFactory() {
+    }
+
     public static Bomb createBomb(BombType type, Position position, Player owner) {
         if (type == null) {
             return new NormalBomb(position, owner);
         }
-        switch (type) {
-            case PUMPED:
-                return new PumpedBomb(position, owner);
-            case REMOTE:
-                return new RemoteBomb(position, owner);
-            case NORMAL:
-            default:
-                return new NormalBomb(position, owner);
-        }
+        return switch (type) {
+            case PUMPED -> new PumpedBomb(position, owner);
+            case REMOTE -> new RemoteBomb(position, owner);
+            case NORMAL -> new NormalBomb(position, owner);
+        };
     }
 }

@@ -1,10 +1,10 @@
 package com.nangorblast.entity.bomb;
 
-import com.nangorblast.entity.player.Player; /*Tunggu nama akhir file Player dari anggota lain*/
-import com.nangorblast.world.grid.Position; /*Tunggu nama akhri file Position dari anggota lain */
+import com.nangorblast.entity.player.Player;
+import com.nangorblast.world.Position;
 
 /**
- * Bom standar timer 3 detik.
+ * Bom standar dengan timer 3.0 detik.
  * PIC: Obert Chandra (18225039)
  * Fitur: F02.1
  */
@@ -32,7 +32,7 @@ public class NormalBomb extends Bomb {
     }
 
     @Override
-    public int getBossDamage() {
+    public int getBaseDamage() {
         return 1;
     }
 }

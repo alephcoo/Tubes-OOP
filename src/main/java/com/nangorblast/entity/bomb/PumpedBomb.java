@@ -1,10 +1,10 @@
 package com.nangorblast.entity.bomb;
 
 import com.nangorblast.entity.player.Player;
-import com.nangorblast.world.grid.Position;
+import com.nangorblast.world.Position;
 
 /**
- * Bom yang bisa menghancurkan ReinforcedBlock.
+ * Bom berdaya ledak tinggi (fuse 4.5 detik, range +2 maks 7) yang dapat menghancurkan ReinforcedBlock.
  * PIC: Obert Chandra (18225039)
  * Fitur: F02.2
  */
@@ -34,7 +34,7 @@ public class PumpedBomb extends Bomb {
     }
 
     @Override
-    public int getBossDamage() {
+    public int getBaseDamage() {
         return 2;
     }
 }
