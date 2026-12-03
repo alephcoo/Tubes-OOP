@@ -1,10 +1,10 @@
 package com.nangorblast.entity.bomb;
 
 import com.nangorblast.entity.player.Player;
-import com.nangorblast.world.grid.Position;
+import com.nangorblast.world.Position;
 
 /**
- * Bom jarak jauh yang diledakkan oleh Player.
+ * Bom jarak jauh yang diledakkan secara manual oleh Player.
  * PIC: Obert Chandra (18225039)
  * Fitur: F02.3
  */
@@ -30,7 +30,7 @@ public class RemoteBomb extends Bomb {
     }
 
     @Override
-    public int getBossDamage() {
+    public int getBaseDamage() {
         return 1;
     }
 }
