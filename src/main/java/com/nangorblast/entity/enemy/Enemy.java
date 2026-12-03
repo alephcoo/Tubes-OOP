@@ -4,8 +4,8 @@ import com.nangorblast.entity.Entity;
 import com.nangorblast.entity.Damageable;
 import com.nangorblast.entity.player.Player;
 import com.nangorblast.world.Map;
-import com.nangorblast.world.grid.Direction;
-import com.nangorblast.world.grid.Position;
+import com.nangorblast.world.Direction;
+import com.nangorblast.world.Position;
 
 public abstract class Enemy implements Entity, Damageable {
     protected Position position;

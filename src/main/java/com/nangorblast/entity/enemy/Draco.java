@@ -2,7 +2,7 @@ package com.nangorblast.entity.enemy;
 
 import com.nangorblast.entity.player.Player;
 import com.nangorblast.world.Map;
-import com.nangorblast.world.grid.Position;
+import com.nangorblast.world.Position;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;

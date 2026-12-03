@@ -2,7 +2,7 @@ package com.nangorblast.entity.enemy;
 
 import com.nangorblast.entity.player.Player;
 import com.nangorblast.world.Map;
-import com.nangorblast.world.grid.Position;
+import com.nangorblast.world.Position;
 
 public abstract class BossEnemy extends Enemy {
 
