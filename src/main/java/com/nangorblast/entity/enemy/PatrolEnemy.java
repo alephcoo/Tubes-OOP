@@ -1,4 +1,3 @@
-
 package com.nangorblast.entity.enemy;
 
 import com.nangorblast.entity.player.Player;
@@ -9,7 +8,6 @@ import com.nangorblast.world.grid.Position;
 import java.util.List;
 
 public class PatrolEnemy extends Enemy {
-
     private List<Position> patrolPath;
     private int currentTarget;
 
