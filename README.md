@@ -1,6 +1,6 @@
 # Nangor Blast — Green Garden (Map Type A)
 
-Permainan berbasis Command Line Interface (CLI) bertema Bomberman yang dikembangkan menggunakan bahasa pemrograman Java untuk memenuhi Tugas Besar **IF2010 Pemrograman Berorientasi Objek 2026**. Pemain mengendalikan **Deeper** untuk menjelajahi Nangor Falls, menghancurkan penghalang menggunakan bom, mengumpulkan Power-Up, mengalahkan seluruh Normal Enemy serta Boss Enemy (**Draco**), dan mencapai pintu keluar (**Exit**).
+Permainan berbasis Command Line Interface (CLI) — dilengkapi mode bonus **GUI 16-bit Retro Pixel Art (Java Swing)** — bertema Bomberman yang dikembangkan menggunakan bahasa pemrograman Java untuk memenuhi Tugas Besar **IF2010 Pemrograman Berorientasi Objek 2026**. Pemain mengendalikan **Deeper** untuk menjelajahi Nangor Falls, menghancurkan penghalang menggunakan bom, mengumpulkan Power-Up, mengalahkan seluruh Normal Enemy serta Boss Enemy (**Draco**), dan mencapai pintu keluar (**Exit**).
 
 ## Anggota Kelompok & Pembagian Tugas
 
@@ -25,6 +25,8 @@ Permainan berbasis Command Line Interface (CLI) bertema Bomberman yang dikembang
 | F07 | Map Type A: Green Garden (14x10) | Fakhri | Done |
 | F08 | Score Manager (+100 Normal Enemy, +500 Boss, Bonus Nyawa & Sisa Waktu saat WIN) | Kyan | Done |
 | F09 | Game Flow (Menu Utama, How to Play, Playing, Pause/Resume, Win/Lose) | Kyan, Fakhri | Done |
+| B01 | Bonus GUI 16-bit Retro Pixel Art (Java Swing, Google Fonts, Sprite Assets) | Tim | Done |
+| B05 | Bonus 5 Design Pattern (Factory, Strategy, Observer, State, Command) | Tim | Done |
 
 ## Konsep OOP, Design Pattern, & SOLID
 
@@ -53,8 +55,11 @@ Permainan berbasis Command Line Interface (CLI) bertema Bomberman yang dikembang
 # Kompilasi dan bangun executable fat-JAR
 mvn clean package
 
-# Jalankan permainan di terminal interaktif
+# Jalankan permainan di terminal interaktif (Mode CLI - default)
 java -jar target/nangor-blast-1.0-SNAPSHOT.jar
+
+# Jalankan permainan dalam Mode GUI 16-bit Swing (Bonus B01)
+java -jar target/nangor-blast-1.0-SNAPSHOT.jar --gui
 
 # Menjalankan seluruh unit & integration test
 mvn test
@@ -63,7 +68,11 @@ mvn test
 Atau langsung melalui plugin `exec`:
 
 ```bash
+# Mode CLI
 mvn compile exec:java -Dexec.mainClass="com.nangorblast.Main"
+
+# Mode GUI (Maven exec)
+mvn compile exec:exec -Dexec.executable='${java.home}/bin/java' -Dexec.args="-cp %classpath com.nangorblast.Main --gui"
 ```
 
 ### 2. Menggunakan Makefile
@@ -72,7 +81,8 @@ mvn compile exec:java -Dexec.mainClass="com.nangorblast.Main"
 make build    # Kompilasi program
 make test     # Jalankan seluruh unit test JUnit 5
 make package  # Bangun executable JAR
-make run      # Jalankan permainan
+make run      # Jalankan permainan (Mode CLI)
+make run-gui  # Jalankan permainan (Mode GUI Swing)
 make clean    # Bersihkan direktori target/
 ```
 
@@ -88,4 +98,4 @@ make clean    # Bersihkan direktori target/
 | `E` atau `F` | Ledakkan Remote Bomb (setelah item `r` diambil) |
 | `P` | Pause / Resume permainan |
 | `R` | Restart permainan |
-| `Q` atau `ESC` | Kembali ke Menu Utama / Keluar |
+| `Q` atau `ESC` | Pause saat bermain / Kembali ke Menu Utama saat Pause |
