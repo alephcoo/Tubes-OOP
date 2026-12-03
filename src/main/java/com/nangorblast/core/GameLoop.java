@@ -7,14 +7,6 @@ import org.slf4j.LoggerFactory;
 
 import java.util.concurrent.locks.LockSupport;
 
-/**
- * GameLoop: loop utama permainan yang berjalan pada thread tersendiri dengan tick tetap 50 ms (20 TPS).
- * Mengambil command pemain, memperbarui Player, Bomb, Explosion, Power-Up, mengecek WIN/LOSE,
- * dan memicu rendering di luar lock dunia.
- *
- * PIC: Kyan Saktya Diraya (18224105)
- * Fitur: F09.3, F09.4, F09.5
- */
 public class GameLoop implements Runnable {
 
     private static final Logger log = LoggerFactory.getLogger(GameLoop.class);

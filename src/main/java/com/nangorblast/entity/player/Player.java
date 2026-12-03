@@ -17,11 +17,6 @@ import java.util.List;
 import java.util.Queue;
 import java.util.Set;
 
-/**
- * Atribut, pergerakan, bom, dan respawn untuk Player.
- * PIC: Obert Chandra (18225039)
- * Fitur: F01
- */
 public class Player implements Entity, Damageable {
     public static final int INITIAL_LIVES = 3;
     public static final int MAX_LIVES = 5;

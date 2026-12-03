@@ -1,10 +1,5 @@
 package com.nangorblast.core;
 
-/**
- * GameState: representasi kondisi permainan beserta aturan transisinya (State Pattern).
- * PIC: Kyan Saktya Diraya (18224105)
- * Fitur: F09.2
- */
 public enum GameState {
     MENU,
     PLAYING,
@@ -12,9 +7,6 @@ public enum GameState {
     WIN,
     LOSE;
 
-    /**
-     * Memeriksa apakah transisi dari state saat ini menuju state berikutnya valid.
-     */
     public boolean canTransitionTo(GameState next) {
         if (next == null) {
             return false;

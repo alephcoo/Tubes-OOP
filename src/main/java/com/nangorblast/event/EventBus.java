@@ -5,12 +5,6 @@ import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
-/**
- * Bus event generik thread-safe untuk menerapkan Observer Pattern.
- * PIC: Kyan Saktya Diraya (18224105)
- *
- * @param <E> subtipe dari {@link GameEvent}
- */
 public class EventBus<E extends GameEvent> {
 
     private final List<Consumer<E>> listeners = new CopyOnWriteArrayList<>();

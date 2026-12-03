@@ -10,14 +10,6 @@ import java.io.IOException;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 
-/**
- * InputHandler: membaca penekanan tombol keyboard secara real-time menggunakan JLine
- * dan mengubahnya menjadi objek {@link Command} di dalam antrean thread-safe.
- *
- * PIC: Kyan Saktya Diraya (18224105)
- * Pattern: Command Pattern
- * Fitur: F09.3
- */
 public class InputHandler implements Runnable {
 
     private static final Logger log = LoggerFactory.getLogger(InputHandler.class);

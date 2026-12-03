@@ -1,12 +1,5 @@
 package com.nangorblast.core;
 
-/**
- * GameClock: jam monotonik permainan yang mendukung pause/resume
- * agar seluruh perhitungan delta-time konsisten dan bebas lompatan waktu saat dijeda.
- *
- * PIC: Kyan Saktya Diraya (18224105)
- * Fitur: F09.3, F09.5
- */
 public class GameClock {
 
     private long lastNanoTime;
@@ -17,10 +10,6 @@ public class GameClock {
         this.paused = false;
     }
 
-    /**
-     * Mengembalikan selang waktu (detik) sejak pemanggilan terakhir.
-     * Jika sedang pause, selalu mengembalikan 0.0.
-     */
     public synchronized double tickDeltaSeconds() {
         long now = System.nanoTime();
         if (paused) {

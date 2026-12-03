@@ -6,11 +6,6 @@ import org.slf4j.LoggerFactory;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * ScoreManager: mengelola perhitungan skor pemain secara thread-safe.
- * PIC: Kyan Saktya Diraya (18224105)
- * Fitur: F08
- */
 public class ScoreManager {
 
     private static final Logger log = LoggerFactory.getLogger(ScoreManager.class);

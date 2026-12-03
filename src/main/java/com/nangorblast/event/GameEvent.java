@@ -2,10 +2,6 @@ package com.nangorblast.event;
 
 import com.nangorblast.world.Position;
 
-/**
- * Kontrak event permainan untuk komunikasi antar-komponen (Observer Pattern).
- * PIC: Kyan Saktya Diraya (18224105)
- */
 public sealed interface GameEvent permits
         GameEvent.EnemyDefeated,
         GameEvent.BossDefeated,
