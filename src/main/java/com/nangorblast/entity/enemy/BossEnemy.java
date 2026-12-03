@@ -6,13 +6,15 @@ import com.nangorblast.world.Position;
 
 public abstract class BossEnemy extends Enemy {
 
-    protected int maxHealth = 8;
+    public static final int DEFAULT_MAX_HEALTH = 8;
+
+    protected int maxHealth = DEFAULT_MAX_HEALTH;
     protected BossPhase phase;
     protected double attackCooldown;
     protected boolean vulnerable;
 
     public BossEnemy(Position position, double speed) {
-        super(position, maxHealth, speed);
+        super(position, DEFAULT_MAX_HEALTH, speed);
 
         this.phase = BossPhase.PHASE_ONE;
         this.attackCooldown = 0;
