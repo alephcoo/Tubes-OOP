@@ -130,16 +130,11 @@ public class Explosion {
 
         if (enemies != null) {
             for (Enemy enemy : enemies) {
-                if (enemy == null) {
+                if (enemy == null || !enemy.isActive()) {
                     continue;
                 }
-                if (enemy instanceof Entity entity && !entity.isActive()) {
-                    continue;
-                }
-                if (enemy instanceof Entity entity && enemy instanceof Damageable target) {
-                    if (target.isAlive() && containsTile(entity.getPosition()) && tryDamage(target)) {
-                        target.takeDamage(baseDamage);
-                    }
+                if (enemy.isAlive() && containsTile(enemy.getPosition()) && tryDamage(enemy)) {
+                    enemy.takeDamage(baseDamage);
                 }
             }
         }

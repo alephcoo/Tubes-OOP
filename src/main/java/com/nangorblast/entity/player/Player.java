@@ -172,7 +172,7 @@ public class Player implements Entity, Damageable {
             return false;
         }
         for (Enemy enemy : enemies) {
-            if (enemy instanceof Entity entity && entity.isActive() && target.equals(entity.getPosition())) {
+            if (enemy != null && enemy.isActive() && target.equals(enemy.getPosition())) {
                 return true;
             }
         }
