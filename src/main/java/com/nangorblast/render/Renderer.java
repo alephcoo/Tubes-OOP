@@ -5,6 +5,7 @@ import com.nangorblast.block.DestructibleBlock;
 import com.nangorblast.block.IndestructibleBlock;
 import com.nangorblast.block.ReinforcedBlock;
 import com.nangorblast.entity.Entity;
+import com.nangorblast.entity.bomb.Bomb;
 import com.nangorblast.entity.bomb.BombType;
 import com.nangorblast.entity.player.Player;
 import com.nangorblast.powerup.PowerUp;
@@ -146,13 +147,10 @@ public class Renderer {
                     powerUpLayer.put(pos, powerUp);
                 } else if (entity instanceof Block) {
                     // Blok dirender langsung dari grid
+                } else if (entity instanceof Bomb) {
+                    bombLayer.put(pos, entity);
                 } else {
-                    String name = entity.getClass().getSimpleName().toLowerCase();
-                    if (name.contains("bomb")) {
-                        bombLayer.put(pos, entity);
-                    } else {
-                        actorLayer.putIfAbsent(pos, entity);
-                    }
+                    actorLayer.putIfAbsent(pos, entity);
                 }
             }
         }
@@ -195,7 +193,15 @@ public class Renderer {
             }
             return BOLD + BRIGHT_RED + "E" + RESET;
         }
-        if (bombLayer.containsKey(pos)) {
+        Entity bombEntity = bombLayer.get(pos);
+        if (bombEntity instanceof Bomb bomb) {
+            return switch (bomb.getType()) {
+                case PUMPED -> BOLD + BRIGHT_RED + "O" + RESET;
+                case REMOTE -> BOLD + BRIGHT_CYAN + "@" + RESET;
+                case NORMAL -> BOLD + BRIGHT_WHITE + "o" + RESET;
+            };
+        }
+        if (bombEntity != null) {
             return BOLD + BRIGHT_WHITE + "o" + RESET;
         }
         PowerUp powerUp = powerUpLayer.get(pos);

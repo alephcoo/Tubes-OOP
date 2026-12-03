@@ -67,7 +67,6 @@ public class GameEngine {
     private static final Logger log = LoggerFactory.getLogger(GameEngine.class);
 
     public static final String DEFAULT_MAP_PATH = "config/map_a.txt";
-    private static final String FALLBACK_MAP_PATH = "config/map_green_garden.txt";
     private static final double NORMAL_ENEMY_SPEED = 2.0;
 
     private static final String RESET = "\u001B[0m";
@@ -141,10 +140,7 @@ public class GameEngine {
     }
 
     private static String resolveDefaultMapPath() {
-        if (Files.exists(Path.of(DEFAULT_MAP_PATH))) {
-            return DEFAULT_MAP_PATH;
-        }
-        return FALLBACK_MAP_PATH;
+        return DEFAULT_MAP_PATH;
     }
 
     private static Terminal buildSharedTerminal() {
@@ -377,11 +373,11 @@ public class GameEngine {
             List<Position> spawns = loadedMap.getEnemySpawns();
             for (int i = 0; i < spawns.size(); i++) {
                 Position spawnPos = spawns.get(i);
+                List<Position> patrolRoute = buildPatrolRoute(loadedMap, spawnPos);
                 if (i % 2 == 0) {
-                    List<Position> patrolRoute = buildPatrolRoute(loadedMap, spawnPos);
                     this.enemies.add(new PatrolEnemy(spawnPos, 1, NORMAL_ENEMY_SPEED, patrolRoute));
                 } else {
-                    this.enemies.add(new ChaseEnemy(spawnPos, 1, NORMAL_ENEMY_SPEED));
+                    this.enemies.add(new ChaseEnemy(spawnPos, 1, NORMAL_ENEMY_SPEED, patrolRoute));
                 }
             }
 
@@ -450,6 +446,43 @@ public class GameEngine {
     public void restartImmediate() throws InvalidMapException {
         stopMatchThreads();
         initializeGame(this.mapFilePath);
+    }
+
+    public void startMatchAsync() throws InvalidMapException {
+        stopMatchThreads();
+        restartRequested = false;
+        initializeGame(this.mapFilePath);
+        startMatchThreads();
+    }
+
+    public void returnToMenu() {
+        stopMatchThreads();
+        worldLock.lock();
+        try {
+            restartRequested = false;
+            if (gameState != GameState.MENU) {
+                transitionTo(GameState.MENU);
+            }
+        } finally {
+            worldLock.unlock();
+        }
+    }
+
+    public boolean consumeRestartRequested() {
+        if (restartRequested) {
+            restartRequested = false;
+            return true;
+        }
+        return false;
+    }
+
+    public boolean areAllEnemiesDefeated() {
+        worldLock.lock();
+        try {
+            return areAllEnemiesDefeatedInternal();
+        } finally {
+            worldLock.unlock();
+        }
     }
 
     // ─── F09.3 Pembaruan Dunia Permainan per Tick ────────────────────────────
@@ -614,8 +647,8 @@ public class GameEngine {
             worldLock.unlock();
         }
 
-        if (transitioned) {
-            if (renderer != null && pausedSnapshot != null) {
+        if (transitioned && renderer != null) {
+            if (pausedSnapshot != null) {
                 renderer.renderGame(pausedSnapshot);
             }
             writeConsole(BOLD + BRIGHT_YELLOW
@@ -816,41 +849,8 @@ public class GameEngine {
         }
 
         for (Enemy enemy : enemies) {
-            if (enemy instanceof Draco draco && draco.isAlive() && draco.isWarning()) {
-                Position origin = draco.getPosition();
-                AttackPattern pattern = draco.getCurrentAttack();
-                if (origin == null || pattern == null) {
-                    continue;
-                }
-
-                if (pattern instanceof FireBreath) {
-                    for (Direction dir : Direction.values()) {
-                        Position cursor = origin;
-                        for (int step = 1; step <= 2; step++) {
-                            cursor = cursor.move(dir);
-                            if (!currentMap.isWalkable(cursor)) {
-                                break;
-                            }
-                            warnings.add(cursor);
-                        }
-                    }
-                } else if (pattern instanceof Bite) {
-                    addManhattanArea(warnings, origin, 1);
-                } else if (pattern instanceof Swoop) {
-                    addManhattanArea(warnings, origin, 3);
-                } else if (pattern instanceof WingGust) {
-                    for (int dr = -2; dr <= 2; dr++) {
-                        for (int dc = -2; dc <= 2; dc++) {
-                            if (dr == 0 && dc == 0) {
-                                continue;
-                            }
-                            Position p = new Position(origin.row() + dr, origin.col() + dc);
-                            if (currentMap.isWalkable(p)) {
-                                warnings.add(p);
-                            }
-                        }
-                    }
-                }
+            if (enemy instanceof Draco draco && draco.isAlive()) {
+                warnings.addAll(draco.getActiveWarningTiles());
             }
         }
         return warnings;
