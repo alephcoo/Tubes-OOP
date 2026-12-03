@@ -101,9 +101,6 @@ public class GameEngine {
     private final ScoreManager scoreManager = new ScoreManager();
     private final GameTimer gameTimer;
 
-    // Cooldown pergerakan Player sesuai atribut speed (F01.2.1.3 & F01.2.3)
-    private double playerMoveCooldown = 0.0;
-
     // Pelacak musuh yang sudah dihitung skornya
     private final Set<Enemy> scoredEnemies = Collections.newSetFromMap(new IdentityHashMap<>());
     private int lastRecordedLives = Player.INITIAL_LIVES;
@@ -370,7 +367,6 @@ public class GameEngine {
 
             this.player = new Player(loadedMap.getPlayerSpawn());
             this.lastRecordedLives = this.player.getLives();
-            this.playerMoveCooldown = 0.0;
 
             this.bombManager.clear();
             this.powerUps.clear();
@@ -463,10 +459,6 @@ public class GameEngine {
         try {
             if (gameState != GameState.PLAYING || currentMap == null || player == null) {
                 return;
-            }
-
-            if (dt > 0.0 && playerMoveCooldown > 0.0) {
-                playerMoveCooldown = Math.max(0.0, playerMoveCooldown - dt);
             }
 
             int livesBefore = player.getLives();
@@ -720,8 +712,8 @@ public class GameEngine {
             }
             return;
         }
-        // Saat PLAYING, tombol ESC menjeda permainan agar pemain bisa memilih Resume / Restart / Menu (F09.5)
-        if (cmd == Command.QUIT && gameState == GameState.PLAYING) {
+        // Saat PLAYING, tombol Q / ESC menjeda permainan agar pemain bisa memilih Resume / Restart / Menu (F09.5)
+        if ((cmd == Command.QUIT || cmd == Command.KEY_Q) && gameState == GameState.PLAYING) {
             pause();
             return;
         }
@@ -739,7 +731,7 @@ public class GameEngine {
                 return;
             }
 
-            if (cmd == Command.RESTART && gameState == GameState.PLAYING) {
+            if ((cmd == Command.RESTART || cmd == Command.KEY_R) && gameState == GameState.PLAYING) {
                 restart();
                 return;
             }
@@ -754,12 +746,11 @@ public class GameEngine {
                 case MOVE_LEFT -> tryMovePlayer(Direction.LEFT);
                 case MOVE_RIGHT -> tryMovePlayer(Direction.RIGHT);
                 case PLACE_BOMB -> player.placeBomb(bombManager) != null;
-                case DETONATE_REMOTE, KEY_Q -> player.isRemoteUnlocked()
-                        && bombManager.detonateRemoteBombs(player, currentMap, player, enemies);
-                case SELECT_NORMAL_BOMB, KEY_R -> player.selectBombType(BombType.NORMAL);
+                case DETONATE_REMOTE, KEY_E -> player.isRemoteUnlocked()
+                        && bombManager.detonateRemoteBombs(player);
+                case SELECT_NORMAL_BOMB -> player.selectBombType(BombType.NORMAL);
                 case SELECT_PUMPED_BOMB -> player.selectBombType(BombType.PUMPED);
                 case SELECT_REMOTE_BOMB -> player.selectBombType(BombType.REMOTE);
-                case KEY_E -> handleKeyEDuringPlay();
                 default -> false;
             };
 
@@ -774,35 +765,10 @@ public class GameEngine {
     }
 
     /**
-     * Menggerakkan Player sesuai kecepatan (F01.2.1.3 & F01.2.3).
-     * Cooldown gerak = 1.0 / player.getSpeed() detik ketika game loop real-time berjalan.
+     * Menggerakkan Player sesuai kecepatan & cooldown gerak yang dikelola oleh {@link Player} (F01.2.1.3 & F01.2.3).
      */
     private boolean tryMovePlayer(Direction dir) {
-        boolean enforceCooldown = (gameLoop != null && gameLoop.isRunning());
-        if (enforceCooldown && playerMoveCooldown > 0.0) {
-            return false;
-        }
-        boolean moved = player.move(dir, currentMap, bombManager.getBombs(), enemies);
-        if (moved && enforceCooldown) {
-            playerMoveCooldown = 1.0 / Math.max(1.0, player.getSpeed());
-        }
-        return moved;
-    }
-
-    /**
-     * Mendukung kedua konvensi tombol E di HUD & HowToPlayView:
-     * - Jika ada Remote Bomb aktif milik Player, tombol E memicu detonasinya.
-     * - Jika tidak, tombol E memilih Pumped Bomb (atau toggle dengan Remote Bomb bila sudah unlocked).
-     */
-    private boolean handleKeyEDuringPlay() {
-        if (player.isRemoteUnlocked()) {
-            boolean hasActiveRemote = bombManager.getBombs().stream()
-                    .anyMatch(b -> b.isActive() && b.getType() == BombType.REMOTE && b.getOwner() == player);
-            if (hasActiveRemote) {
-                return bombManager.detonateRemoteBombs(player, currentMap, player, enemies);
-            }
-        }
-        return player.selectBombType(BombType.PUMPED);
+        return player.move(dir, currentMap, bombManager.getBombs(), enemies);
     }
 
     // ─── Snapshot & Rendering Helper ─────────────────────────────────────────

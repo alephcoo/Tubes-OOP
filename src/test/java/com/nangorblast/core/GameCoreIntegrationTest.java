@@ -165,6 +165,7 @@ class GameCoreIntegrationTest {
 
         for (int step = 0; step < 11; step++) {
             engine.processCommand(Command.MOVE_RIGHT);
+            engine.updateWorldTick(0.3);
         }
 
         assertEquals(engine.getCurrentMap().getExitPosition(), engine.getPlayer().getPosition());

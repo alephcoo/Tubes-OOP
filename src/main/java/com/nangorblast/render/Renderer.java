@@ -59,7 +59,7 @@ public class Renderer {
                 state.warningTiles(),
                 state.map().getExitPosition()));
         buffer.append(GRAY)
-                .append("Kontrol: [WASD/Arrow] Gerak | [B/SPACE] Bomb | [E/R] Pilih Bomb | [Q] Detonate | [P] Pause")
+                .append("Kontrol: [WASD/Arrow] Gerak | [SPACE/B] Bomb | [1/2/3] Pilih Bomb | [E/F] Detonate | [P] Pause | [R] Restart | [Q/ESC] Menu")
                 .append(RESET).append('\n');
 
         writeOutput(buffer.toString());
