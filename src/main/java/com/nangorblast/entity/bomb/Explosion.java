@@ -2,7 +2,6 @@ package com.nangorblast.entity.bomb;
 
 import com.nangorblast.block.Block;
 import com.nangorblast.entity.Damageable;
-import com.nangorblast.entity.Entity;
 import com.nangorblast.entity.enemy.Enemy;
 import com.nangorblast.entity.player.Player;
 import com.nangorblast.world.Direction;
@@ -69,11 +68,6 @@ public class Explosion {
         return active;
     }
 
-    /**
-     * Menghitung sebaran ledakan pada pusat dan 4 arah ortogonal (UP, DOWN, LEFT, RIGHT).
-     * Ledakan berhenti saat menabrak blok; blok yang dapat dihancurkan oleh sourceType
-     * dimasukkan ke area ledakan lalu menghentikan rambatan ke tile berikutnya.
-     */
     private void calculateSpread(Map map) {
         if (position == null) {
             return;
@@ -94,7 +88,6 @@ public class Explosion {
                 Block block = map.getBlockAt(current);
                 if (block != null) {
                     if (block.isDestructibleBy(sourceType)) {
-                        affectedTiles.add(current);
                         terminalBlockTiles.add(current);
                     }
                     break;
@@ -105,10 +98,6 @@ public class Explosion {
         }
     }
 
-    /**
-     * Menerapkan efek kehancuran blok (satu kali saat awal ledakan) serta damage
-     * kepada Player, Enemy, dan Boss yang berada di dalam area ledakan.
-     */
     public void applyEffects(Map map, Player player, List<Enemy> enemies) {
         if (!active) {
             return;
@@ -130,27 +119,16 @@ public class Explosion {
 
         if (enemies != null) {
             for (Enemy enemy : enemies) {
-                if (enemy == null) {
+                if (enemy == null || !enemy.isActive()) {
                     continue;
                 }
-                if (enemy instanceof Entity entity && !entity.isActive()) {
-                    continue;
-                }
-                if (enemy instanceof Entity entity && enemy instanceof Damageable target) {
-                    if (target.isAlive() && containsTile(entity.getPosition()) && tryDamage(target)) {
-                        target.takeDamage(baseDamage);
-                    }
+                if (enemy.isAlive() && containsTile(enemy.getPosition()) && tryDamage(enemy)) {
+                    enemy.takeDamage(baseDamage);
                 }
             }
         }
     }
 
-    /**
-     * Memperbarui sisa durasi efek ledakan (0.5 detik).
-     *
-     * @param deltaTime selang waktu tick dalam detik
-     * @return true jika ledakan masih aktif
-     */
     public boolean update(double deltaTime) {
         if (!active) {
             return false;

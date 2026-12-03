@@ -41,6 +41,7 @@ public class Player implements Entity, Damageable {
     private int blastRange;
     private double baseSpeed;
     private double speedMultiplier;
+    private double moveCooldown;
     private boolean invulnerable;
     private double invulnerableTimer;
     private boolean respawnPending;
@@ -59,6 +60,7 @@ public class Player implements Entity, Damageable {
         this.blastRange = 1;
         this.baseSpeed = BASE_SPEED;
         this.speedMultiplier = 1.0;
+        this.moveCooldown = 0.0;
         this.invulnerable = false;
         this.invulnerableTimer = 0.0;
         this.respawnPending = false;
@@ -101,6 +103,10 @@ public class Player implements Entity, Damageable {
         return baseSpeed * speedMultiplier;
     }
 
+    public double getMoveCooldown() {
+        return moveCooldown;
+    }
+
     public BombType getSelectedBombType() {
         return selectedBombType;
     }
@@ -137,14 +143,16 @@ public class Player implements Entity, Damageable {
         }
     }
 
-    /**
-     * Menggerakkan Player satu tile ke arah dir jika tidak terhalang tembok, bom, atau musuh.
-     */
     public boolean move(Direction dir, Map map, List<Bomb> bombs, List<Enemy> enemies) {
         if (dir == null || !isAlive() || respawnPending || position == null) {
             return false;
         }
         this.direction = dir;
+
+        if (moveCooldown > 0.0) {
+            return false;
+        }
+
         Position target = position.move(dir);
 
         if (!canMoveTo(target, map) || isBlockedByBomb(target, bombs)) {
@@ -157,6 +165,7 @@ public class Player implements Entity, Damageable {
         }
 
         this.position = target;
+        this.moveCooldown = 1.0 / getSpeed();
         if (walkableBombPosition != null && !walkableBombPosition.equals(target)) {
             walkableBombPosition = null;
         }
@@ -172,7 +181,7 @@ public class Player implements Entity, Damageable {
             return false;
         }
         for (Enemy enemy : enemies) {
-            if (enemy instanceof Entity entity && entity.isActive() && target.equals(entity.getPosition())) {
+            if (enemy != null && enemy.isActive() && target.equals(enemy.getPosition())) {
                 return true;
             }
         }
@@ -194,10 +203,6 @@ public class Player implements Entity, Damageable {
         return false;
     }
 
-    /**
-     * Meletakkan bom di posisi Player saat ini apabila kapasitas masih tersedia
-     * dan tile belum ditempati bom aktif lain.
-     */
     public Bomb placeBomb(BombManager bombManager) {
         if (!isAlive() || respawnPending || position == null || activeBombs >= bombCapacity) {
             return null;
@@ -225,25 +230,11 @@ public class Player implements Entity, Damageable {
         return bomb;
     }
 
-    public boolean detonateRemoteBombs(BombManager bombManager, Map map) {
+    public boolean detonateRemoteBombs(BombManager bombManager) {
         if (!remoteUnlocked || bombManager == null) {
             return false;
         }
-        return bombManager.detonateRemoteBombs(this, map);
-    }
-
-    public boolean detonateRemoteBombs(List<Bomb> bombs) {
-        if (!remoteUnlocked || bombs == null) {
-            return false;
-        }
-        boolean anyTriggered = false;
-        for (Bomb bomb : bombs) {
-            if (bomb != null && bomb.isActive() && bomb.getType() == BombType.REMOTE && bomb.getOwner() == this) {
-                bomb.trigger();
-                anyTriggered = true;
-            }
-        }
-        return anyTriggered;
+        return bombManager.detonateRemoteBombs(this);
     }
 
     public void onBombExploded() {
@@ -266,10 +257,6 @@ public class Player implements Entity, Damageable {
         }
     }
 
-    /**
-     * Memindahkan kembali Player ke spawnPosition (atau tile aman kosong terdekat via BFS
-     * apabila spawnPosition terhalang) setelah jeda respawn selesai.
-     */
     public void respawn(Map map, List<Bomb> bombs, List<Enemy> enemies) {
         if (!isAlive()) {
             respawnPending = false;
@@ -282,6 +269,7 @@ public class Player implements Entity, Damageable {
         }
         this.direction = Direction.DOWN;
         this.walkableBombPosition = null;
+        this.moveCooldown = 0.0;
         this.respawnPending = false;
         this.respawnTimer = 0.0;
         this.invulnerable = true;
@@ -311,15 +299,17 @@ public class Player implements Entity, Damageable {
                 if (isTileSafeForRespawn(next, map, bombs, enemies)) {
                     return next;
                 }
-                visited.add(next);
-                queue.offer(next);
+                if (map.isWalkable(next)) {
+                    visited.add(next);
+                    queue.offer(next);
+                }
             }
         }
         return origin;
     }
 
     private boolean isTileSafeForRespawn(Position pos, Map map, List<Bomb> bombs, List<Enemy> enemies) {
-        if (!map.isHazardFreeTile(pos)) {
+        if (!map.isWalkable(pos) || !map.isHazardFreeTile(pos)) {
             return false;
         }
         if (hasEnemyAt(pos, enemies)) {
@@ -335,26 +325,11 @@ public class Player implements Entity, Damageable {
         return true;
     }
 
-    public void update(double deltaTime) {
-        double dt = Math.max(0.0, deltaTime);
-        if (respawnPending) {
-            respawnTimer -= dt;
-            if (respawnTimer <= 0.0) {
-                respawnTimer = 0.0;
-                respawnPending = false;
-            }
-        }
-        if (invulnerable) {
-            invulnerableTimer -= dt;
-            if (invulnerableTimer <= 0.0) {
-                invulnerableTimer = 0.0;
-                invulnerable = false;
-            }
-        }
-    }
-
     public void update(double deltaTime, Map map, List<Bomb> bombs, List<Enemy> enemies) {
         double dt = Math.max(0.0, deltaTime);
+        if (moveCooldown > 0.0) {
+            moveCooldown = Math.max(0.0, moveCooldown - dt);
+        }
         if (respawnPending) {
             respawnTimer -= dt;
             if (respawnTimer <= 0.0) {
@@ -379,6 +354,7 @@ public class Player implements Entity, Damageable {
         this.activeBombs = 0;
         this.blastRange = 1;
         this.speedMultiplier = 1.0;
+        this.moveCooldown = 0.0;
         this.invulnerable = false;
         this.invulnerableTimer = 0.0;
         this.respawnPending = false;

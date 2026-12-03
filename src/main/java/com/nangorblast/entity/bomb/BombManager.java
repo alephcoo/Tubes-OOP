@@ -6,7 +6,6 @@ import com.nangorblast.world.Map;
 import com.nangorblast.world.Position;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -40,10 +39,6 @@ public class BombManager {
         }
     }
 
-    /**
-     * Memperbarui seluruh bom dan ledakan aktif dalam satu tick game loop,
-     * memproses reaksi berantai hingga maxChainDepth, dan memperbarui hazard tiles pada map.
-     */
     public void update(double deltaTime, Map map, Player player, List<Enemy> enemies) {
         List<Bomb> newlyExploding = new ArrayList<>();
 
@@ -114,35 +109,16 @@ public class BombManager {
         }
     }
 
-    /**
-     * Meledakkan seluruh RemoteBomb aktif milik owner.
-     */
-    public boolean detonateRemoteBombs(Player owner, Map map, Player player, List<Enemy> enemies) {
-        boolean anyDetonated = false;
-        List<Bomb> remoteTargets = new ArrayList<>();
-
+    public boolean detonateRemoteBombs(Player owner) {
+        boolean anyTriggered = false;
         for (Bomb bomb : bombs) {
-            if (bomb.isActive() && bomb.getType() == BombType.REMOTE) {
-                if (owner == null || bomb.getOwner() == owner) {
-                    bomb.trigger();
-                    remoteTargets.add(bomb);
-                }
+            if (bomb.isActive() && bomb.getType() == BombType.REMOTE
+                    && (owner == null || bomb.getOwner() == owner)) {
+                bomb.trigger();
+                anyTriggered = true;
             }
         }
-
-        for (Bomb target : remoteTargets) {
-            if (target.isActive()) {
-                detonateSingleBomb(target, map, player, enemies, 0);
-                anyDetonated = true;
-            }
-        }
-
-        syncHazardTiles(map);
-        return anyDetonated;
-    }
-
-    public boolean detonateRemoteBombs(Player owner, Map map) {
-        return detonateRemoteBombs(owner, map, owner, List.of());
+        return anyTriggered;
     }
 
     private void syncHazardTiles(Map map) {
@@ -164,11 +140,11 @@ public class BombManager {
     }
 
     public List<Bomb> getBombs() {
-        return Collections.unmodifiableList(bombs);
+        return List.copyOf(bombs);
     }
 
     public List<Explosion> getExplosions() {
-        return Collections.unmodifiableList(explosions);
+        return List.copyOf(explosions);
     }
 
     public Set<Position> getAllExplosionTiles() {
