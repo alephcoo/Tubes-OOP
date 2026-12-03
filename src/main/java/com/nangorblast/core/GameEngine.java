@@ -6,16 +6,11 @@ import com.nangorblast.entity.bomb.Bomb;
 import com.nangorblast.entity.bomb.BombManager;
 import com.nangorblast.entity.bomb.BombType;
 import com.nangorblast.entity.bomb.Explosion;
-import com.nangorblast.entity.enemy.AttackPattern;
-import com.nangorblast.entity.enemy.Bite;
 import com.nangorblast.entity.enemy.BossEnemy;
 import com.nangorblast.entity.enemy.ChaseEnemy;
 import com.nangorblast.entity.enemy.Draco;
 import com.nangorblast.entity.enemy.Enemy;
-import com.nangorblast.entity.enemy.FireBreath;
 import com.nangorblast.entity.enemy.PatrolEnemy;
-import com.nangorblast.entity.enemy.Swoop;
-import com.nangorblast.entity.enemy.WingGust;
 import com.nangorblast.entity.player.Player;
 import com.nangorblast.event.EventBus;
 import com.nangorblast.event.GameEvent;
@@ -41,8 +36,6 @@ import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -55,13 +48,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.LockSupport;
 import java.util.concurrent.locks.ReentrantLock;
 
-/**
- * GameEngine: pusat koordinasi state permainan, entitas, konkurensi, skor, input, dan rendering.
- *
- * PIC: Kyan Saktya Diraya (18224105)
- * Pattern: State Pattern (GameState), Command Pattern (Command), Observer Pattern (EventBus)
- * Fitur: F00, F08, F09
- */
 public class GameEngine {
 
     private static final Logger log = LoggerFactory.getLogger(GameEngine.class);
@@ -854,20 +840,6 @@ public class GameEngine {
             }
         }
         return warnings;
-    }
-
-    private void addManhattanArea(Set<Position> out, Position center, int radius) {
-        for (int dr = -radius; dr <= radius; dr++) {
-            for (int dc = -radius; dc <= radius; dc++) {
-                int dist = Math.abs(dr) + Math.abs(dc);
-                if (dist >= 1 && dist <= radius) {
-                    Position p = new Position(center.row() + dr, center.col() + dc);
-                    if (currentMap.isWalkable(p)) {
-                        out.add(p);
-                    }
-                }
-            }
-        }
     }
 
     private void renderEndScreen() {
