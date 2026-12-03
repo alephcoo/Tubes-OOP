@@ -1,4 +1,3 @@
-
 package com.nangorblast.entity.enemy;
 
 import com.nangorblast.entity.player.Player;
@@ -7,7 +6,6 @@ import com.nangorblast.world.grid.Direction;
 import com.nangorblast.world.grid.Position;
 
 public class ChaseEnemy extends Enemy {
-
     private int detectionRange = 3;
     private EnemyState state;
 
