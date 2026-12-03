@@ -12,13 +12,6 @@ import java.util.List;
 import java.util.concurrent.locks.LockSupport;
 import java.util.concurrent.locks.ReentrantLock;
 
-/**
- * EnemyLoop: thread konkuren khusus yang memperbarui pergerakan Normal Enemy
- * serta siklus serangan Boss Draco secara berkala di bawah koordinasi satu world lock.
- *
- * PIC: Kyan Saktya Diraya (18224105)
- * Fitur: F05, F09.3, F09.5
- */
 public class EnemyLoop implements Runnable {
 
     private static final Logger log = LoggerFactory.getLogger(EnemyLoop.class);

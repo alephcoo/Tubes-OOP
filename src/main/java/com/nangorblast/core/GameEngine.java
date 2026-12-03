@@ -67,7 +67,6 @@ public class GameEngine {
     private static final Logger log = LoggerFactory.getLogger(GameEngine.class);
 
     public static final String DEFAULT_MAP_PATH = "config/map_a.txt";
-    private static final String FALLBACK_MAP_PATH = "config/map_green_garden.txt";
     private static final double NORMAL_ENEMY_SPEED = 2.0;
 
     private static final String RESET = "\u001B[0m";
@@ -100,9 +99,6 @@ public class GameEngine {
     private final BombManager bombManager = new BombManager();
     private final ScoreManager scoreManager = new ScoreManager();
     private final GameTimer gameTimer;
-
-    // Cooldown pergerakan Player sesuai atribut speed (F01.2.1.3 & F01.2.3)
-    private double playerMoveCooldown = 0.0;
 
     // Pelacak musuh yang sudah dihitung skornya
     private final Set<Enemy> scoredEnemies = Collections.newSetFromMap(new IdentityHashMap<>());
@@ -144,10 +140,7 @@ public class GameEngine {
     }
 
     private static String resolveDefaultMapPath() {
-        if (Files.exists(Path.of(DEFAULT_MAP_PATH))) {
-            return DEFAULT_MAP_PATH;
-        }
-        return FALLBACK_MAP_PATH;
+        return DEFAULT_MAP_PATH;
     }
 
     private static Terminal buildSharedTerminal() {
@@ -370,7 +363,6 @@ public class GameEngine {
 
             this.player = new Player(loadedMap.getPlayerSpawn());
             this.lastRecordedLives = this.player.getLives();
-            this.playerMoveCooldown = 0.0;
 
             this.bombManager.clear();
             this.powerUps.clear();
@@ -381,11 +373,11 @@ public class GameEngine {
             List<Position> spawns = loadedMap.getEnemySpawns();
             for (int i = 0; i < spawns.size(); i++) {
                 Position spawnPos = spawns.get(i);
+                List<Position> patrolRoute = buildPatrolRoute(loadedMap, spawnPos);
                 if (i % 2 == 0) {
-                    List<Position> patrolRoute = buildPatrolRoute(loadedMap, spawnPos);
                     this.enemies.add(new PatrolEnemy(spawnPos, 1, NORMAL_ENEMY_SPEED, patrolRoute));
                 } else {
-                    this.enemies.add(new ChaseEnemy(spawnPos, 1, NORMAL_ENEMY_SPEED));
+                    this.enemies.add(new ChaseEnemy(spawnPos, 1, NORMAL_ENEMY_SPEED, patrolRoute));
                 }
             }
 
@@ -456,6 +448,43 @@ public class GameEngine {
         initializeGame(this.mapFilePath);
     }
 
+    public void startMatchAsync() throws InvalidMapException {
+        stopMatchThreads();
+        restartRequested = false;
+        initializeGame(this.mapFilePath);
+        startMatchThreads();
+    }
+
+    public void returnToMenu() {
+        stopMatchThreads();
+        worldLock.lock();
+        try {
+            restartRequested = false;
+            if (gameState != GameState.MENU) {
+                transitionTo(GameState.MENU);
+            }
+        } finally {
+            worldLock.unlock();
+        }
+    }
+
+    public boolean consumeRestartRequested() {
+        if (restartRequested) {
+            restartRequested = false;
+            return true;
+        }
+        return false;
+    }
+
+    public boolean areAllEnemiesDefeated() {
+        worldLock.lock();
+        try {
+            return areAllEnemiesDefeatedInternal();
+        } finally {
+            worldLock.unlock();
+        }
+    }
+
     // ─── F09.3 Pembaruan Dunia Permainan per Tick ────────────────────────────
 
     public void updateWorldTick(double dt) {
@@ -463,10 +492,6 @@ public class GameEngine {
         try {
             if (gameState != GameState.PLAYING || currentMap == null || player == null) {
                 return;
-            }
-
-            if (dt > 0.0 && playerMoveCooldown > 0.0) {
-                playerMoveCooldown = Math.max(0.0, playerMoveCooldown - dt);
             }
 
             int livesBefore = player.getLives();
@@ -622,8 +647,8 @@ public class GameEngine {
             worldLock.unlock();
         }
 
-        if (transitioned) {
-            if (renderer != null && pausedSnapshot != null) {
+        if (transitioned && renderer != null) {
+            if (pausedSnapshot != null) {
                 renderer.renderGame(pausedSnapshot);
             }
             writeConsole(BOLD + BRIGHT_YELLOW
@@ -720,8 +745,8 @@ public class GameEngine {
             }
             return;
         }
-        // Saat PLAYING, tombol ESC menjeda permainan agar pemain bisa memilih Resume / Restart / Menu (F09.5)
-        if (cmd == Command.QUIT && gameState == GameState.PLAYING) {
+        // Saat PLAYING, tombol Q / ESC menjeda permainan agar pemain bisa memilih Resume / Restart / Menu (F09.5)
+        if ((cmd == Command.QUIT || cmd == Command.KEY_Q) && gameState == GameState.PLAYING) {
             pause();
             return;
         }
@@ -739,7 +764,7 @@ public class GameEngine {
                 return;
             }
 
-            if (cmd == Command.RESTART && gameState == GameState.PLAYING) {
+            if ((cmd == Command.RESTART || cmd == Command.KEY_R) && gameState == GameState.PLAYING) {
                 restart();
                 return;
             }
@@ -754,12 +779,11 @@ public class GameEngine {
                 case MOVE_LEFT -> tryMovePlayer(Direction.LEFT);
                 case MOVE_RIGHT -> tryMovePlayer(Direction.RIGHT);
                 case PLACE_BOMB -> player.placeBomb(bombManager) != null;
-                case DETONATE_REMOTE, KEY_Q -> player.isRemoteUnlocked()
-                        && bombManager.detonateRemoteBombs(player, currentMap, player, enemies);
-                case SELECT_NORMAL_BOMB, KEY_R -> player.selectBombType(BombType.NORMAL);
+                case DETONATE_REMOTE, KEY_E -> player.isRemoteUnlocked()
+                        && bombManager.detonateRemoteBombs(player);
+                case SELECT_NORMAL_BOMB -> player.selectBombType(BombType.NORMAL);
                 case SELECT_PUMPED_BOMB -> player.selectBombType(BombType.PUMPED);
                 case SELECT_REMOTE_BOMB -> player.selectBombType(BombType.REMOTE);
-                case KEY_E -> handleKeyEDuringPlay();
                 default -> false;
             };
 
@@ -774,35 +798,10 @@ public class GameEngine {
     }
 
     /**
-     * Menggerakkan Player sesuai kecepatan (F01.2.1.3 & F01.2.3).
-     * Cooldown gerak = 1.0 / player.getSpeed() detik ketika game loop real-time berjalan.
+     * Menggerakkan Player sesuai kecepatan & cooldown gerak yang dikelola oleh {@link Player} (F01.2.1.3 & F01.2.3).
      */
     private boolean tryMovePlayer(Direction dir) {
-        boolean enforceCooldown = (gameLoop != null && gameLoop.isRunning());
-        if (enforceCooldown && playerMoveCooldown > 0.0) {
-            return false;
-        }
-        boolean moved = player.move(dir, currentMap, bombManager.getBombs(), enemies);
-        if (moved && enforceCooldown) {
-            playerMoveCooldown = 1.0 / Math.max(1.0, player.getSpeed());
-        }
-        return moved;
-    }
-
-    /**
-     * Mendukung kedua konvensi tombol E di HUD & HowToPlayView:
-     * - Jika ada Remote Bomb aktif milik Player, tombol E memicu detonasinya.
-     * - Jika tidak, tombol E memilih Pumped Bomb (atau toggle dengan Remote Bomb bila sudah unlocked).
-     */
-    private boolean handleKeyEDuringPlay() {
-        if (player.isRemoteUnlocked()) {
-            boolean hasActiveRemote = bombManager.getBombs().stream()
-                    .anyMatch(b -> b.isActive() && b.getType() == BombType.REMOTE && b.getOwner() == player);
-            if (hasActiveRemote) {
-                return bombManager.detonateRemoteBombs(player, currentMap, player, enemies);
-            }
-        }
-        return player.selectBombType(BombType.PUMPED);
+        return player.move(dir, currentMap, bombManager.getBombs(), enemies);
     }
 
     // ─── Snapshot & Rendering Helper ─────────────────────────────────────────
@@ -850,41 +849,8 @@ public class GameEngine {
         }
 
         for (Enemy enemy : enemies) {
-            if (enemy instanceof Draco draco && draco.isAlive() && draco.isWarning()) {
-                Position origin = draco.getPosition();
-                AttackPattern pattern = draco.getCurrentAttack();
-                if (origin == null || pattern == null) {
-                    continue;
-                }
-
-                if (pattern instanceof FireBreath) {
-                    for (Direction dir : Direction.values()) {
-                        Position cursor = origin;
-                        for (int step = 1; step <= 2; step++) {
-                            cursor = cursor.move(dir);
-                            if (!currentMap.isWalkable(cursor)) {
-                                break;
-                            }
-                            warnings.add(cursor);
-                        }
-                    }
-                } else if (pattern instanceof Bite) {
-                    addManhattanArea(warnings, origin, 1);
-                } else if (pattern instanceof Swoop) {
-                    addManhattanArea(warnings, origin, 3);
-                } else if (pattern instanceof WingGust) {
-                    for (int dr = -2; dr <= 2; dr++) {
-                        for (int dc = -2; dc <= 2; dc++) {
-                            if (dr == 0 && dc == 0) {
-                                continue;
-                            }
-                            Position p = new Position(origin.row() + dr, origin.col() + dc);
-                            if (currentMap.isWalkable(p)) {
-                                warnings.add(p);
-                            }
-                        }
-                    }
-                }
+            if (enemy instanceof Draco draco && draco.isAlive()) {
+                warnings.addAll(draco.getActiveWarningTiles());
             }
         }
         return warnings;

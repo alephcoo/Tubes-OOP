@@ -5,13 +5,6 @@ import org.slf4j.LoggerFactory;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * GameTimer: hitung mundur waktu permainan 300 detik di thread tersendiri,
- * otomatis berhenti sementara ketika permainan berada pada state PAUSED.
- *
- * PIC: Kyan Saktya Diraya (18224105)
- * Fitur: F00.2, F09.3, F09.5
- */
 public class GameTimer implements Runnable {
 
     private static final Logger log = LoggerFactory.getLogger(GameTimer.class);

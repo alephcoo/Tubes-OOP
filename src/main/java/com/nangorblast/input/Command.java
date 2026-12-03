@@ -1,10 +1,5 @@
 package com.nangorblast.input;
 
-/**
- * Representasi perintah input pemain (Command Pattern).
- * PIC: Kyan Saktya Diraya (18224105)
- * Fitur: F09.1, F09.3, F09.5
- */
 public enum Command {
     MOVE_UP,
     MOVE_DOWN,

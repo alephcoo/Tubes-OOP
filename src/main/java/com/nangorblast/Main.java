@@ -1,23 +1,44 @@
 package com.nangorblast;
 
 import com.nangorblast.core.GameEngine;
+import com.nangorblast.gui.GameWindow;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Entry point permainan CLI Nangor Blast.
- * IF2010 Pemrograman Berorientasi Objek 2026 — Map Type A: Green Garden.
- */
+import javax.swing.SwingUtilities;
+
 public class Main {
 
     private static final Logger log = LoggerFactory.getLogger(Main.class);
 
     public static void main(String[] args) {
-        String mapPath = (args != null && args.length > 0 && !args[0].isBlank())
-                ? args[0]
-                : GameEngine.DEFAULT_MAP_PATH;
+        boolean guiMode = false;
+        String mapPath = GameEngine.DEFAULT_MAP_PATH;
 
-        log.info("=== Memulai Nangor Blast (map={}) ===", mapPath);
+        if (args != null) {
+            for (String arg : args) {
+                if (arg == null || arg.isBlank()) {
+                    continue;
+                }
+                if ("--gui".equalsIgnoreCase(arg) || "-g".equalsIgnoreCase(arg)) {
+                    guiMode = true;
+                } else {
+                    mapPath = arg;
+                }
+            }
+        }
+
+        if (guiMode) {
+            final String resolvedMapPath = mapPath;
+            log.info("=== Memulai Nangor Blast Mode GUI (map={}) ===", resolvedMapPath);
+            SwingUtilities.invokeLater(() -> {
+                GameWindow window = new GameWindow(resolvedMapPath);
+                window.setVisible(true);
+            });
+            return;
+        }
+
+        log.info("=== Memulai Nangor Blast Mode CLI (map={}) ===", mapPath);
         GameEngine engine = new GameEngine(mapPath, true);
         engine.start();
     }

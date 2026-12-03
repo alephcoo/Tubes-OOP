@@ -28,10 +28,10 @@ public class HowToPlayView {
                   Q                        : Kembali ke Menu Utama
 
                 %s[JENIS BOMB]%s
-                  1. Normal Bomb  : Fuse 3.0 detik, damage 1, menghancurkan blok D.
-                  2. Pumped Bomb  : Fuse 4.5 detik, range +2 (maks 7), damage 2,
-                                    SATU-SATUNYA bomb penghancur Reinforced Block (R).
-                  3. Remote Bomb  : Meledak manual saat tombol E ditekan (butuh item 'r').
+                  1. Normal Bomb [o] : Fuse 3.0 detik, damage 1, menghancurkan blok D.
+                  2. Pumped Bomb [O] : Fuse 4.5 detik, range +2 (maks 7), damage 2,
+                                       SATU-SATUNYA bomb penghancur Reinforced Block (R).
+                  3. Remote Bomb [@] : Meledak manual saat tombol E/F ditekan (butuh item 'r').
 
                 %s[BLOK & LINGKUNGAN - GREEN GARDEN]%s
                   # (Indestructible) : Dinding batu permanen, tidak dapat dihancurkan.

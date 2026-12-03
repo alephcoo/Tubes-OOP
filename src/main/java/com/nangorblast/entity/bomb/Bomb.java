@@ -4,11 +4,6 @@ import com.nangorblast.entity.Entity;
 import com.nangorblast.entity.player.Player;
 import com.nangorblast.world.Position;
 
-/**
- * Basis semua jenis bom.
- * PIC: Obert Chandra (18225039)
- * Fitur: F02
- */
 public abstract class Bomb implements Entity {
     protected Position position;
     protected BombType type;

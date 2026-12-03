@@ -11,11 +11,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Pengelola seluruh Bomb aktif, Explosion aktif, remote detonate, dan chain reaction.
- * PIC: Obert Chandra (18225039)
- * Fitur: F02, F03
- */
 public class BombManager {
     public static final int DEFAULT_MAX_CHAIN_DEPTH = 10;
 

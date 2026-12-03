@@ -3,11 +3,6 @@ package com.nangorblast.entity.bomb;
 import com.nangorblast.entity.player.Player;
 import com.nangorblast.world.Position;
 
-/**
- * Factory pembentukan jenis Bomb sesuai BombType.
- * PIC: Obert Chandra (18225039)
- * Fitur: F02
- */
 public class BombFactory {
     private BombFactory() {
     }

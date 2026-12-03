@@ -13,11 +13,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Efek ledakan bom beserta jangkauan 4 arah dan penerapan damage.
- * PIC: Obert Chandra (18225039)
- * Fitur: F03
- */
 public class Explosion {
     public static final double DURATION = 0.5;
 
